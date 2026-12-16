@@ -134,6 +134,23 @@ function renderTimeline(checkins = CHECKINS) {
 }
 
 describe("CheckInTimeline", () => {
+  it("does not mark a rest week as failed", () => {
+    renderTimeline([
+      {
+        ...CHECKINS[0],
+        completedGoal: false,
+        goalUpdates: [
+          {
+            goalId: "g",
+            measureType: "HABIT_PROCESS",
+            results: "",
+            previousCount: 0,
+          },
+        ],
+      },
+    ]);
+    expect(screen.getByText("Not scored")).toBeInTheDocument();
+  });
   it("renders week group headers", () => {
     renderTimeline();
 

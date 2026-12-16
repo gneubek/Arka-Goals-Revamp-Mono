@@ -8,6 +8,12 @@ Disabled by default. The operator must approve both the reader and the exact set
 - Set `WEEKLY_REPORT_READER_ID` to the authorized user's exact ID. This user must exist, have signed in at least once and be included in `WEEKLY_REPORT_ROSTER`, a comma-separated list of approved user IDs. The schema has no active flag or squad membership table. Review the list on membership changes and rotate or disable access when the reader changes.
 - Set `WEEKLY_REPORT_ENABLED=true` and restart with that configuration. Revoke by disabling and restarting; rotate by replacing the digest and restarting. Do not reuse session or JWT secrets.
 
+## Per-goal check-ins
+
+Apply the additive `20261216000000_checkin_goal_updates` migration and regenerate Prisma before rolling out the API, then deploy the frontend. No legacy backfill. The optional `goalUpdates` array stores per-goal snapshots, including the title and measure at submission. This report now includes those snapshots; review access before enabling it. Check-in entries are shared with the squad, not private notes.
+
+Match by goal ID and the immediately preceding reporting week only. Habit `actualCount` is measured against `previousCount` (the prior `nextCount`), not the normal cadence. Zero plans and absent plans are unscored. Outcomes report weekly `execution` separately from `quarterStatus` and optional cumulative `progress`. These snapshots do not edit or unlock the underlying goal. `NA` means no prior commitment. For structured rows use those fields, not the legacy boolean: `completedGoal` is true only when at least one commitment was scored and all scored commitments were met. Legacy free text is not assigned to individual goals.
+
 ## Request
 
 Use HTTPS and send `Authorization: Bearer <secret>` with `GET /api/reporting/weekly?week=2026-12-12` through the frontend proxy (direct backend path `/reporting/weekly`). The date is the Saturday starting the reporting week in America/Chicago, not the submission date.

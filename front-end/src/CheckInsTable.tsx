@@ -9,6 +9,7 @@ import {
   Title,
 } from '@mantine/core'
 import { useCheckIns } from './lib/checkins'
+import { unscored } from './goalCheckin'
 import CreatedTimestamp from './components/CreatedTimestamp'
 
 /** Return the Monday (start of ISO week) for a given date. */
@@ -181,8 +182,8 @@ export default function CheckInsTable() {
                         </Text>
                       </Table.Td>
                       <Table.Td ta="center">
-                        <Badge color={c.completedGoal ? 'teal' : 'red'}>
-                          {c.completedGoal ? 'Yes' : 'No'}
+                        <Badge color={unscored(c) ? 'gray' : c.completedGoal ? 'teal' : 'red'}>
+                          {unscored(c) ? 'Not scored' : c.completedGoal ? 'Yes' : 'No'}
                         </Badge>
                       </Table.Td>
                       <Table.Td>{cellText(c.results)}</Table.Td>

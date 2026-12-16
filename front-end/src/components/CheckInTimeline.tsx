@@ -9,6 +9,7 @@ import {
   IconThumbDown,
 } from "@tabler/icons-react";
 import type { CheckIn } from "../checkin";
+import { unscored } from "../goalCheckin";
 import { getAvatarColor, getInitials } from "../lib/avatar-color";
 import type { MentionUser } from "./CommentThread";
 import CommentThread from "./CommentThread";
@@ -298,10 +299,10 @@ export default function CheckInTimeline({
                         </Badge>
                       )}
                       <Badge
-                        color={c.completedGoal ? "teal" : "red"}
+                        color={unscored(c) ? "gray" : c.completedGoal ? "teal" : "red"}
                         variant="light"
                       >
-                        {c.completedGoal ? "Goal met" : "Not met"}
+                        {unscored(c) ? "Not scored" : c.completedGoal ? "Goal met" : "Not met"}
                       </Badge>
                     </UnstyledButton>
 
