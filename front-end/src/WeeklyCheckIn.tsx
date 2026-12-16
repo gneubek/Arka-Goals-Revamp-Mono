@@ -14,7 +14,8 @@ import {
 import { IconStar, IconStarFilled } from "@tabler/icons-react";
 import { useForm } from "@mantine/form";
 import { useNavigate } from "@tanstack/react-router";
-import { useCreateCheckIn } from "./lib/checkins";
+import { useCreateCheckIn, useCheckIns } from "./lib/checkins";
+import { useGoals } from "./lib/goals";
 import { ApiError } from "./lib/api";
 
 type FormValues = {
@@ -26,9 +27,44 @@ type FormValues = {
   frictions: string;
 };
 
+// Match the server's Saturday boundary in Central time, even across DST.
+function reportingContext(now: Date) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Chicago",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    })
+      .formatToParts(now)
+      .map((p) => [p.type, p.value]),
+  );
+  const day = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day));
+  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 1) % 7) - 7);
+  return {
+    previousStart: day.toISOString().slice(0, 10),
+    year: parts.year,
+    quarter: Math.ceil(+parts.month / 3),
+  };
+}
+
 export default function WeeklyCheckIn() {
   const [submitted, setSubmitted] = useState(false);
   const createCheckIn = useCreateCheckIn();
+  const goals = useGoals(true);
+  const checkIns = useCheckIns(true);
+  const { previousStart, year, quarter } = reportingContext(new Date());
+  const previousWeek = checkIns.data?.find(
+    (c) => c.reportingWeekStart?.slice(0, 10) === previousStart,
+  );
+  const activeGoals = goals.data?.filter((g) => {
+    if (g.status !== "ACTIVE" || g.type !== "QUARTERLY") return false;
+    if (!g.dueDate) return true;
+    return (
+      g.dueDate.slice(0, 4) === year &&
+      Math.ceil(Number(g.dueDate.slice(5, 7)) / 3) === quarter
+    );
+  });
   const navigate = useNavigate();
 
   const form = useForm<FormValues>({
@@ -109,6 +145,30 @@ export default function WeeklyCheckIn() {
       <Text c="dimmed" mb="xl">
         A few minutes of reflection to keep the squad on track.
       </Text>
+      <Stack mb="lg" gap="xs">
+        <Text fw={600}>Your current quarter goals</Text>
+        {goals.isError ? (
+          <Text>Couldn’t load your goals.</Text>
+        ) : goals.isLoading ? (
+          <Text>Loading goals…</Text>
+        ) : activeGoals?.length ? (
+          activeGoals.map((g) => <Text key={g.id}>{g.title}</Text>)
+        ) : (
+          <Text c="dimmed">No active quarterly goals.</Text>
+        )}
+        <Text fw={600} mt="xs">
+          Last week’s commitment
+        </Text>
+        <Text style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+          {checkIns.isError
+            ? "Couldn’t load last week’s check-in."
+            : checkIns.isLoading
+              ? "Loading check-in…"
+              : !previousWeek
+                ? "No check-in was submitted for last week."
+                : previousWeek.commitments?.trim() || "No commitment recorded."}
+        </Text>
+      </Stack>
 
       <form onSubmit={form.onSubmit(handleSubmit)} noValidate>
         <Stack gap="lg">

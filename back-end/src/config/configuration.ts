@@ -6,6 +6,10 @@ export interface AppConfig {
   smtpApiKey: string;
   mailFrom: string;
   isProd: boolean;
+  weeklyReportEnabled: string;
+  weeklyReportRoster: string;
+  weeklyReportReaderId: string;
+  weeklyReportTokenHash: string;
 }
 
 export default (): { app: AppConfig } => ({
@@ -17,5 +21,9 @@ export default (): { app: AppConfig } => ({
     smtpApiKey: process.env.SMTP_API_KEY ?? '',
     mailFrom: process.env.MAIL_FROM ?? 'Cheetah Squad <noreply@arka.local>',
     isProd: process.env.NODE_ENV === 'production',
+    weeklyReportEnabled: process.env.WEEKLY_REPORT_ENABLED ?? 'false',
+    weeklyReportRoster: process.env.WEEKLY_REPORT_ROSTER ?? '',
+    weeklyReportReaderId: process.env.WEEKLY_REPORT_READER_ID ?? '',
+    weeklyReportTokenHash: process.env.WEEKLY_REPORT_TOKEN_SHA256 ?? '',
   },
 });

@@ -7,7 +7,11 @@ import { useCreateCheckIn } from "./lib/checkins";
 import WeeklyCheckIn from "./WeeklyCheckIn";
 
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
-vi.mock("./lib/checkins", () => ({ useCreateCheckIn: vi.fn() }));
+vi.mock("./lib/checkins", () => ({
+  useCreateCheckIn: vi.fn(),
+  useCheckIns: () => ({ data: [] }),
+}));
+vi.mock("./lib/goals", () => ({ useGoals: () => ({ data: [] }) }));
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: vi.fn().mockImplementation(() => ({
