@@ -39,7 +39,6 @@ export class WeeklyReportService {
             completedGoal: true,
             results: true,
             commitments: true,
-            goalUpdates: true,
           },
         },
       },
@@ -61,7 +60,6 @@ export class WeeklyReportService {
         completedGoal: row.completedGoal,
         results: row.results,
         commitments: row.commitments,
-        goalUpdates: row.goalUpdates,
       };
     });
     return { weekStart: week, members };

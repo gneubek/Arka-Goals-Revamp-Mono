@@ -1,1 +1,0 @@
-ALTER TABLE "CheckIn" ADD COLUMN "goalUpdates" JSONB;

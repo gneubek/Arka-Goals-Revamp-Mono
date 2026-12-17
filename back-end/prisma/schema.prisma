@@ -59,7 +59,6 @@ model CheckIn {
   comments      Comment[]
   reportingWeekStart DateTime? @db.Date
   dueAt DateTime? @db.Timestamptz(3)
-  goalUpdates Json?
   kudos Kudos[]
 
   @@unique([userId, reportingWeekStart])

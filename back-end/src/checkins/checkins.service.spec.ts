@@ -29,57 +29,6 @@ describe('CheckInsService', () => {
     service = module.get(CheckInsService);
   });
 
-  describe('structured goal updates', () => {
-    it('validates active owned quarterly goals and stores server snapshots', async () => {
-      const goal = {
-        findMany: jest.fn().mockResolvedValue([
-          {
-            id: 'g1',
-            title: 'Read',
-            measureType: 'HABIT_PROCESS',
-            frequencyCount: 3,
-            frequencyPeriod: 'WEEK',
-            targetValue: null,
-          },
-        ]),
-      };
-      const create = jest.fn();
-      const subject = new CheckInsService({
-        goal,
-        checkIn: { create, findFirst: jest.fn().mockResolvedValue(null) },
-      } as unknown as PrismaService);
-      const structured = {
-        goalId: 'g1',
-        measureType: 'HABIT_PROCESS' as const,
-        results: 'steady',
-        actualCount: 4,
-        nextCount: 3,
-      };
-      await subject.create('user-1', { ...dto, goalUpdates: [structured] });
-      expect(goal.findMany.mock.calls).toMatchObject([
-        [{ where: { userId: 'user-1', type: 'QUARTERLY', status: 'ACTIVE' } }],
-      ]);
-      expect(create.mock.calls).toMatchObject([
-        [
-          {
-            data: {
-              completedGoal: false,
-              goalUpdates: [
-                {
-                  ...structured,
-                  title: 'Read',
-                  previousCount: null,
-                  previousCommitment: null,
-                  completionPercent: null,
-                },
-              ],
-            },
-          },
-        ],
-      ]);
-    });
-  });
-
   describe('create', () => {
     it('ties the check-in to the caller rather than trusting the body', async () => {
       checkIn.create.mockResolvedValue({ id: 'c1' });

@@ -6,19 +6,6 @@ export type CheckInInput = {
   wins: string;
   frictions: string;
   rating: number;
-  goalUpdates?: GoalUpdateInput[];
-};
-
-export type GoalUpdateInput = {
-  goalId: string;
-  measureType: "HABIT_PROCESS" | "OUTCOME";
-  results: string;
-  actualCount?: number;
-  nextCount?: number;
-  execution?: "YES" | "PARTIAL" | "NO" | "NA";
-  quarterStatus?: "ON_TRACK" | "AT_RISK" | "BEHIND" | "COMPLETE";
-  progress?: number;
-  commitment?: string;
 };
 
 export type CheckInUser = {
@@ -37,7 +24,7 @@ export type Comment = {
 };
 
 /** A check-in as returned by the API, including who submitted it. */
-export type CheckIn = Omit<CheckInInput, "goalUpdates"> & {
+export type CheckIn = CheckInInput & {
   id: string;
   createdAt: string;
   user: CheckInUser;
@@ -48,15 +35,4 @@ export type CheckIn = Omit<CheckInInput, "goalUpdates"> & {
   kudosCount?: number;
   viewerHasGivenKudos?: boolean;
   canGiveKudos?: boolean;
-  goalUpdates?: Array<
-    GoalUpdateInput & {
-      title?: string;
-      frequencyCount?: number | null;
-      frequencyPeriod?: string | null;
-      targetValue?: number | null;
-      previousCount?: number | null;
-      previousCommitment?: string | null;
-      completionPercent?: number | null;
-    }
-  > | null;
 };
